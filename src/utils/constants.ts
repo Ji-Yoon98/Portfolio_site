@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Project } from '../types';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const PROJECTS = [
 	{
@@ -36,14 +37,45 @@ export function addLights(scene: THREE.Scene) {
 	scene.add(directionalLight);
 }
 
-export function createPlayer(): THREE.Mesh {
-	const playerGeometry = new THREE.SphereGeometry(0.5, 32, 32);
-	const playerMaterial = new THREE.MeshStandardMaterial({
-		color: 0x00ff88,
-		emissive: 0x00ff88,
-		emissiveIntensity: 0.6,
-	});
-	return new THREE.Mesh(playerGeometry, playerMaterial);
+// export function createPlayer(): THREE.Mesh {
+// 	const playerGeometry = new THREE.SphereGeometry(0.5, 32, 32);
+// 	const playerMaterial = new THREE.MeshStandardMaterial({
+// 		color: 0x00ff88,
+// 		emissive: 0x00ff88,
+// 		emissiveIntensity: 0.6,
+// 	});
+// 	return new THREE.Mesh(playerGeometry, playerMaterial);
+// }
+
+export function createPlayer(scene: THREE.Scene): THREE.Group {
+	const loader = new GLTFLoader();
+	const group = new THREE.Group(); // 회전 담당
+	scene.add(group);
+
+	loader.load(
+		'/image/player.glb',
+		(gltf) => {
+			const model = gltf.scene;
+			model.scale.set(1.5, 1.5, 1.5);
+
+			// 플레이어를 눕히되, 그룹 회전에는 영향 주지 않음
+			model.rotation.set(Math.PI / 6, Math.PI / 0.2, -Math.PI / 2.8);
+
+			model.traverse((child) => {
+				if ((child as THREE.Mesh).isMesh) {
+					const mesh = child as THREE.Mesh;
+					mesh.castShadow = true;
+					mesh.receiveShadow = true;
+				}
+			});
+
+			group.add(model);
+		},
+		undefined,
+		(err) => console.error('🚨 GLTF load error:', err)
+	);
+
+	return group;
 }
 
 export function createCodeBlock(project: Project): THREE.Mesh {

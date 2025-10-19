@@ -31,6 +31,15 @@ export function useCameraControl() {
 				Math.PI / 3
 			);
 			cameraControlRef.current.angle.y -= dx * 0.003;
+
+			// ✅ angle.y를 -π ~ π 범위로 정규화 (더 안정적)
+			while (cameraControlRef.current.angle.y > Math.PI) {
+				cameraControlRef.current.angle.y -= Math.PI * 2;
+			}
+			while (cameraControlRef.current.angle.y < -Math.PI) {
+				cameraControlRef.current.angle.y += Math.PI * 2;
+			}
+
 			cameraControlRef.current.lastPos = { x: e.clientX, y: e.clientY };
 		};
 

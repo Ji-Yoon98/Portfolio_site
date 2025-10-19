@@ -18,13 +18,14 @@ export function useThreeScene(
 	const sceneRef = useRef<THREE.Scene | null>(null);
 	const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
 	const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
-	const playerRef = useRef<THREE.Mesh | null>(null);
+	const playerRef = useRef<THREE.Group | null>(null);
 	const codeBlocksRef = useRef<THREE.Mesh[]>([]);
 	const floatingParticlesRef = useRef<
 		Array<{ mesh: THREE.Mesh; rotX: number; rotZ: number }>
 	>([]);
 
-	const { updatePlayer } = usePlayerControl(playerRef);
+	const { updatePlayer, playerRotationRef, keysRef } =
+		usePlayerControl(playerRef);
 	const cameraControlRef = useCameraControl();
 
 	useEffect(() => {
@@ -39,9 +40,8 @@ export function useThreeScene(
 		setupBackground(scene);
 		setupGround(scene);
 
-		const player = createPlayer();
+		const player = createPlayer(scene);
 		player.position.set(0, 0, 0);
-		scene.add(player);
 		playerRef.current = player;
 
 		codeBlocksRef.current = PROJECTS.map((proj) => {
@@ -87,16 +87,43 @@ export function useThreeScene(
 
 			const ctrl = cameraControlRef.current;
 
+			if (
+				!keysRef.current['ArrowLeft'] &&
+				!keysRef.current['KeyA'] &&
+				!keysRef.current['ArrowRight'] &&
+				!keysRef.current['KeyD']
+			) {
+				playerRotationRef.current.y = ctrl.angle.y;
+			} else {
+				// ✅ 방향키가 눌려있으면 angle.y를 플레이어 각도로 맞춤
+				ctrl.angle.y = playerRotationRef.current.y;
+			}
+
+			updatePlayer(delta);
+
 			// ✅ 플레이어 위치에서 산(원점)으로의 방향 계산
 			const playerPos = playerRef.current!.position;
+			const cameraDistance = ctrl.radius * 2.5;
+
+			// ✅ 플레이어에서 산으로의 기본 방향
 			const dirToMountain = new THREE.Vector3(
 				-playerPos.x,
 				0,
 				-playerPos.z
 			).normalize();
 
-			const cameraDistance = ctrl.radius * 2.5;
-			const backOffset = dirToMountain.multiplyScalar(cameraDistance * 0.3);
+			// ✅ angle.y로 이 방향을 좌우로 회전
+			const rotatedDirToMountain = new THREE.Vector3(
+				dirToMountain.x * Math.cos(ctrl.angle.y) -
+					dirToMountain.z * Math.sin(ctrl.angle.y),
+				0,
+				dirToMountain.x * Math.sin(ctrl.angle.y) +
+					dirToMountain.z * Math.cos(ctrl.angle.y)
+			).normalize();
+
+			const backOffset = rotatedDirToMountain.multiplyScalar(
+				cameraDistance * 0.3
+			);
 
 			// 플레이어 반대 방향 (뒤쪽)
 			const playerDirection = new THREE.Vector3(
@@ -116,7 +143,7 @@ export function useThreeScene(
 
 			camera.position.lerp(targetCam, 0.08);
 
-			// ✅ 카메라는 플레이어와 산의 중간 지점을 바라봄
+			// 카메라는 플레이어와 산의 중간 지점을 바라봄
 			const lookTarget = new THREE.Vector3(
 				playerPos.x * 0.7,
 				playerPos.y + 1,

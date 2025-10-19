@@ -55,7 +55,6 @@ export default function CosmicPortfolio() {
 							fontFamily: 'monospace',
 							maxWidth: '600px',
 						}}
-						onClick={(e) => e.stopPropagation()}
 					>
 						<h1
 							style={{
@@ -101,22 +100,6 @@ export default function CosmicPortfolio() {
 					</div>
 				</div>
 			)}
-
-			<div
-				style={{
-					position: 'absolute',
-					bottom: '20px',
-					left: '20px',
-					color: '#00ff88',
-					fontFamily: 'monospace',
-					fontSize: '12px',
-					textShadow: '0 0 10px rgba(0, 255, 136, 0.5)',
-					pointerEvents: 'none',
-				}}
-			>
-				<div>W/A/S/D: MOVE | SPACE: JUMP</div>
-				<div>Mouse Drag: ROTATE | Wheel: ZOOM</div>
-			</div>
 		</div>
 	);
 }

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GAME_CONFIG } from '../utils/constants';
 
 export function usePlayerControl(
-	playerRef: React.MutableRefObject<THREE.Mesh | null>
+	playerRef: React.MutableRefObject<THREE.Object3D | null>
 ) {
 	const keysRef = useRef<Record<string, boolean>>({});
 	const playerRotationRef = useRef({ x: 0, y: 0 });
@@ -38,10 +38,13 @@ export function usePlayerControl(
 		const radius = 25;
 		playerRef.current.position.x =
 			Math.sin(playerRotationRef.current.y) * radius;
-		playerRef.current.position.y = GAME_CONFIG.playerHeight;
 		playerRef.current.position.z =
 			Math.cos(playerRotationRef.current.y) * radius;
+		playerRef.current.position.y = GAME_CONFIG.playerHeight;
+
+		const center = new THREE.Vector3(0, GAME_CONFIG.playerHeight, 0);
+		playerRef.current.lookAt(center);
 	};
 
-	return { updatePlayer, playerRotationRef };
+	return { updatePlayer, playerRotationRef, keysRef };
 }
