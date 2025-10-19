@@ -26,11 +26,10 @@ export function usePlayerControl(
 		};
 	}, []);
 
-	// ✅ delta를 매개변수로 반드시 추가해야 함
 	const updatePlayer = (delta: number) => {
 		if (!playerRef.current) return;
 
-		const rotSpeed = 0.5 * delta; // ✅ delta는 초 단위 프레임 간격
+		const rotSpeed = 0.5 * delta; // 초 단위 프레임 간격
 		if (keysRef.current['ArrowLeft'] || keysRef.current['KeyA'])
 			playerRotationRef.current.y -= rotSpeed;
 		if (keysRef.current['ArrowRight'] || keysRef.current['KeyD'])
