@@ -1,11 +1,10 @@
 import { useRef, useEffect } from 'react';
-import * as THREE from 'three';
-import { CameraControl } from '../types';
 import { GAME_CONFIG } from '../utils/constants';
+import { CameraControl } from '../types';
 
 export function useCameraControl() {
 	const cameraControlRef = useRef<CameraControl>({
-		angle: { x: -0.5, y: 0 },
+		angle: { x: -0.3, y: 0 },
 		isDragging: false,
 		lastPos: { x: 0, y: 0 },
 		radius: GAME_CONFIG.cameraRadius,

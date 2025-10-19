@@ -36,7 +36,7 @@ export function usePlayerControl(
 		if (keysRef.current['ArrowRight'] || keysRef.current['KeyD'])
 			playerRotationRef.current.y += rotSpeed;
 
-		const radius = 15;
+		const radius = 25;
 		playerRef.current.position.x =
 			Math.sin(playerRotationRef.current.y) * radius;
 		playerRef.current.position.y = GAME_CONFIG.playerHeight;

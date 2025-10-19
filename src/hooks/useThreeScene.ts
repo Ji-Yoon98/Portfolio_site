@@ -67,12 +67,10 @@ export function useThreeScene(
 			if (!playerRef.current) return;
 			requestAnimationFrame(animate);
 
-			// ✅ 프레임 간 시간 차 계산 (초 단위)
 			const now = performance.now();
 			const delta = (now - lastTime) / 1000;
 			lastTime = now;
 
-			// ✅ delta를 전달해서 updatePlayer 호출
 			updatePlayer(delta);
 
 			codeBlocksRef.current.forEach((block, idx) => {
@@ -88,20 +86,43 @@ export function useThreeScene(
 			});
 
 			const ctrl = cameraControlRef.current;
-			const offsetX = Math.sin(ctrl.angle.y) * ctrl.radius;
-			const offsetZ = Math.cos(ctrl.angle.y) * ctrl.radius;
-			const offsetY = 6 + Math.sin(ctrl.angle.x) * 4;
+
+			// ✅ 플레이어 위치에서 산(원점)으로의 방향 계산
+			const playerPos = playerRef.current!.position;
+			const dirToMountain = new THREE.Vector3(
+				-playerPos.x,
+				0,
+				-playerPos.z
+			).normalize();
+
+			const cameraDistance = ctrl.radius * 2.5;
+			const backOffset = dirToMountain.multiplyScalar(cameraDistance * 0.3);
+
+			// 플레이어 반대 방향 (뒤쪽)
+			const playerDirection = new THREE.Vector3(
+				playerPos.x,
+				0,
+				playerPos.z
+			).normalize();
+			const behindOffset = playerDirection.multiplyScalar(cameraDistance * 0.7);
+
+			const cameraHeight = 12 + Math.sin(ctrl.angle.x) * 5;
+
 			const targetCam = new THREE.Vector3(
-				playerRef.current!.position.x + offsetX,
-				playerRef.current!.position.y + offsetY,
-				playerRef.current!.position.z + offsetZ
+				playerPos.x + backOffset.x + behindOffset.x,
+				playerPos.y + cameraHeight,
+				playerPos.z + backOffset.z + behindOffset.z
 			);
-			camera.position.lerp(targetCam, 0.1);
-			camera.lookAt(
-				playerRef.current!.position.x,
-				playerRef.current!.position.y + 1,
-				playerRef.current!.position.z
+
+			camera.position.lerp(targetCam, 0.08);
+
+			// ✅ 카메라는 플레이어와 산의 중간 지점을 바라봄
+			const lookTarget = new THREE.Vector3(
+				playerPos.x * 0.7,
+				playerPos.y + 1,
+				playerPos.z * 0.7
 			);
+			camera.lookAt(lookTarget);
 
 			renderer.render(scene, camera);
 		};

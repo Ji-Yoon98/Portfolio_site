@@ -21,7 +21,6 @@ export const PROJECTS = [
 export const GAME_CONFIG = {
 	moveSpeed: 0.15,
 	gravity: 0.02,
-	jumpPower: 0.4,
 	cameraRadius: 12,
 	interactionDistance: 3,
 	playerHeight: 3,
